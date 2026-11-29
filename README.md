@@ -1,4 +1,4 @@
-# Лаборатори №11 — PIT мутацийн тест
+    # Лаборатори №11 — PIT мутацийн тест
 
 **Овог, нэр** — Н. Төгөлдөр
 **Оюутны код** — B232270009
@@ -62,3 +62,29 @@ PIT-ийн анхны хэмжилтэд 63 мутантаас 17 нь `KILLED`,
 | 54 | `removed conditional - replaced comparison check with true` | 1 | Тест дутуу | Голчийн шалгалт алгасагдахад `(2.9, 5, false)` 0-ийн оронд 50 авна. | `scholarship(2.9, 5, false)` → `0` гэж шалгана. |
 | 54 | `removed conditional - replaced comparison check with false` | 1 | Тест дутуу | Голчийн нөхцөлийг үргэлж хангагдаагүй гэж үзэхэд `(3.1, 5, false)` 50-ын оронд 0 авна. | `scholarship(3.1, 5, false)` → `50` гэж шалгана. |
 | 54 | `replaced int return with 0` | 1 | Тест дутуу | 50-ыг 0-ээр солиход одоогийн 0–100 мужийн шалгалтыг давна. | `scholarship(3.1, 5, false)` → `50` гэж шалгана. |
+
+## Хэсэг B — Тестүүдийг сайжруулсан нь
+
+| Хэмжилт | Илрүүлсэн мутант | Mutation Coverage | PIT-ийн бүтэн гаралт |
+| --- | ---: | ---: | --- |
+| Эхлэл | 17/63 | 27% | [pit-start.txt](results/pit-start.txt) |
+| B1 — Яг утгын assertion | 45/63 | 71% | [pit-B1.txt](results/pit-B1.txt) |
+| B2 — Зааг утгын тест | 63/63 | 100% | [pit-B2.txt](results/pit-B2.txt) |
+
+B1-д эхний тестүүдийн оролтыг хэвээр авч, үсгэн дүн, голч болон тэтгэлгийн хувийг `assertEquals`-оор шалгахад 28 мутант нэмж илрэв. B2-д оноо, голч, кредитийн зааг ба оролтын хязгаарыг шалгаж, үсгэн дүн бүрийн голчийн оноог тусад нь баталгаажуулахад үлдсэн 18 мутант илрэв.
+
+![B2-ийн PIT тайлан. Mutation Coverage ба Test Strength тус бүр 100% (63/63).](results/pit-B2.png)
+
+## Хэсэг C — Гараар хийсэн мутаци
+
+`scholarship()`-ийн `gpa >= 3.8` нөхцөлийг `gpa > 3.8` болгож түр өөрчлөөд `mvn test` ажиллуулав. 31 тестээс `scholarship_returnsExpectedPercentAtBoundaries(double, int, int)[1]` ганцаараа унасан. Голч 3.8, кредит 15, сахилгын зөрчилгүй үед 100 хувийн тэтгэлэг өгөх ёстой ч мутант эхний босгыг алгасаж 70 буцаав. [Maven-ийн бүтэн гаралт](results/mvn-test-manual-mutant.txt)
+
+```text
+[ERROR]   ScholarshipCalculatorTest.scholarship_returnsExpectedPercentAtBoundaries:82 expected: <100> but was: <70>
+```
+
+Эх кодыг буцааж сэргээсний дараа `mvn test`-ээр 31 тест бүгд тэнцэв.
+
+### Equivalent мутантын жишээ
+
+`if (hasViolation) return 0;` мөрийг `if (hasViolation) return credits - credits;` гэж сольсон ч бүх `int` утгын хувьд өөрөөс нь өөрийг нь хасахад 0 гарна. Нөхцөл болон оролтын шалгалт хэвээр учраас ижил оролт бүрд буцах утга, шидэх алдаа ижил байна.
